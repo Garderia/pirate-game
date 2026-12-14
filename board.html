@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Pirate Game</title>
-<meta name="claude:search" content="A teacher's interactive whiteboard game for the classroom Pirate Game, played on 7 by 7 grids. Pupils' grids come in by map code, then squares are fired by cannon or tapped by pupils, a cartoon pirate face pops out in 3D calling the square in a pirate voice, and the board works out every pirate's treasure and runs showdowns for robbing, killing, presents, swaps and the skull. Hitlist with score and bank, pirate jokes, timer and winner celebration on a treasure map theme.">
+<meta name="claude:search" content="A teacher's interactive whiteboard game for the classroom Pirate Game, played on 7 by 7 grids. Pupils link their laptops with a game number, then squares are fired by cannon or tapped by pupils, a cartoon pirate face pops out in 3D calling the square in a pirate voice, and the board works out every pirate's treasure and runs showdowns for robbing, killing, presents, swaps and the skull. Hitlist with score and bank, pirate jokes, timer and winner celebration on a treasure map theme.">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
 /* VOICE occasion: a loud, cheerful classroom game for the whiteboard, readable from the back row
@@ -445,8 +445,8 @@ main.view .deck .panel{padding:14px}
 </section>
 
 <section class="crew view" data-view="crew" id="crew" hidden>
-  <div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center"><h2>Crew and maps</h2><span id="gameNo" style="font:400 30px/1 'Pirata One',serif;color:var(--gold)"></span><button class="red" id="bLive" type="button">Open live room</button><span id="liveS" style="font-weight:700;color:#cfe2de"></span><button class="gold" id="bJoin" type="button">Show join code to class</button><button class="gold" id="bShips" type="button">Board the ships</button><button class="gold" id="bCrews" type="button">Show crews</button></div>
-  <p class="lead"><b>Live room:</b> tap <b>Open live room</b> and show the room code. Pupils type it and their name into the map maker on their laptops and tap their table's ship. They appear here in that crew straight away, and any pieces they move update here live until the first square is fired. Or tap <b>Board the ships</b> to sign pupils in on the whiteboard instead, and pupils use the 4-digit game number. No laptop? Add their name and their map is dealt here too. Once a pirate's map is in, the board works out what they find on every square, keeps their score and asks them who to attack.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center"><h2>Crew and maps</h2><span id="gameNo" style="font:400 30px/1 'Pirata One',serif;color:var(--gold)"></span><button class="red" id="bLive" type="button">Turn laptop link on</button><span id="liveS" style="font-weight:700;color:#cfe2de"></span><button class="gold" id="bJoin" type="button">Show game number to class</button><button class="gold" id="bShips" type="button">Board the ships</button><button class="gold" id="bCrews" type="button">Show crews</button></div>
+  <p class="lead">Tap <b>Show game number to class</b>. Pupils type it and their first name into the map maker on their laptops and tap their table's ship. They appear here in that crew straight away, and any pieces they move update here live until the first square is fired. The laptop link turns on by itself. Or tap <b>Board the ships</b> to sign pupils in on the whiteboard. No laptop? Add their name and their map is dealt here too. Once a pirate's map is in, the board works out what they find on every square, keeps their score and asks them who to attack.</p>
   <form id="fAdd" class="row" style="margin-top:0;max-width:760px"><textarea id="addNames" rows="3" placeholder="Paste names, one per line. Add a crew if you like: Ava, Sharks" aria-label="Names to add" style="flex:3 1 260px"></textarea><div style="display:grid;gap:8px;flex:1 1 160px"><button class="gold">Add pirates</button><button type="button" class="ghost" id="bDealAll">Link maps for anyone without one</button></div></form>
   <div class="row" style="max-width:760px"><a class="ghost" id="mmLink" href="./" target="_blank" rel="noopener" style="display:grid;place-items:center;text-align:center;border-radius:12px;border:2px solid #ffffff40;color:var(--foam);font-weight:700;padding:8px;text-decoration:none">Open the pupils' map maker</a></div><form id="fCodes" hidden><textarea id="codes"></textarea></form>
   <div class="scroll" style="margin-top:16px"><table class="ctab"><thead><tr><th>Pirate</th><th>Crew</th><th>Map</th><th style="text-align:right">Score</th><th style="text-align:right">Bank</th><th></th></tr></thead><tbody id="crewT"></tbody></table></div>
@@ -638,7 +638,7 @@ async function showCrews(){const by=GROUPS.map((g,i)=>({g,ps:st.pirates.filter(p
   SFX.fanfare();await ask(`<h2>The crews</h2><div class="crews">${by.length?by.map(x=>`<div><b>${esc(x.g)}</b><span>${x.ps.map(p=>esc(p.n)).join(', ')}</span></div>`).join(''):'<p>No pirates yet.</p>'}</div><p class="note">A skull curses a whole crew. Sit with your crew!</p>`,[{l:'Shuffle into random crews',v:'shuf',c:'gold'},{l:'Close',v:1,c:'red'}],'anim-pop',null,true).then(async v=>{if(v==='shuf'){const per=Math.max(1,Math.ceil(st.pirates.length/Math.min(8,Math.max(1,Math.ceil(st.pirates.length/4)))));shuffle([...st.pirates]).forEach((p,i)=>p.row=Math.floor(i/per)%8+1);save();renderDeck();await showCrews()}})}
 async function boardShips(){let sel=-1;SFX.fanfare();
   say(st.style==='rogue'?`Eight ships, one crew each. Find your table's ship, climb aboard, and do try not to fall in.`:`Arrr! Find yer table's ship and climb aboard!`);
-  const pr=ask(`<h2>Board the ships</h2><p class="big">Each table has a ship. Tap yours, type your name and tap <b>Climb aboard</b>. Then open the map maker with ${LV?'room code':'game number'} <b style="color:var(--gold)">${LV?esc(st.live):st.game}</b>.</p><div class="ships" id="shipGrid"></div><form id="fShip"><input id="shipName" placeholder="Tap your ship first" autocomplete="off" aria-label="Your name" disabled><button class="gold" id="shipGo" disabled>Climb aboard</button></form><p class="note" id="shipMsg" aria-live="polite"></p>`,[{l:'All aboard!',v:1,c:'red'}],'anim-pop',null,true);
+  const pr=ask(`<h2>Board the ships</h2><p class="big">Each table has a ship. Tap yours, type your name and tap <b>Climb aboard</b>. Then open the map maker with game number <b style="color:var(--gold)">${st.game}</b>.</p><div class="ships" id="shipGrid"></div><form id="fShip"><input id="shipName" placeholder="Tap your ship first" autocomplete="off" aria-label="Your name" disabled><button class="gold" id="shipGo" disabled>Climb aboard</button></form><p class="note" id="shipMsg" aria-live="polite"></p>`,[{l:'All aboard!',v:1,c:'red'}],'anim-pop',null,true);
   shipDraw=()=>{if(!$('shipGrid'))return;draw()};const draw=()=>{$('shipGrid').innerHTML=GROUPS.map((g,i)=>{const ps=st.pirates.filter(p=>p.row===i+1);return `<button type="button" class="ship-b" data-ship="${i}" aria-pressed="${sel===i}">${ic('rob')}<b>${esc(g)}</b><span>${ps.length?ps.map(p=>esc(p.n)).join(', '):'Empty'}</span></button>`}).join('')};
   draw();
   $('shipGrid').onclick=e=>{const b=e.target.closest('[data-ship]');if(!b)return;sel=+b.dataset.ship;SFX.coin&&SFX.coin();draw();const n=$('shipName');n.disabled=false;$('shipGo').disabled=false;n.placeholder=`Your name, ${GROUPS[sel]}`;n.focus()};
@@ -649,32 +649,31 @@ async function boardShips(){let sel=-1;SFX.fanfare();
     $('shipMsg').textContent=`${p.n} is aboard the ${GROUPS[sel]}${moved?' (moved ship)':''}. Check word: ${checkWord(st.game,p.n)}`;
     say(st.style==='rogue'?`Welcome aboard the ${GROUPS[sel]}, ${p.n}.`:`Welcome aboard, ${p.n}!`)};
   await pr;shipDraw=null;if(st.pick&&!turnName()&&st.pirates.length){await sleep(300);await nextPicker()}}
-const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'],LP='piratemap-v1/';
-let LV=null,lvS='off',lvT=null,shipDraw=null;
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'],LP='piratemap-v2/';
+let LVs=[],lvS='off',lvT=null,shipDraw=null,lvGame=null;
+const lvTopic=g=>LP+'G'+g+'/';
 function tryB(url,ms){return new Promise((res,rej)=>{let c;try{c=mqtt.connect(url,{connectTimeout:ms,reconnectPeriod:0,clean:true,clientId:'pb'+Math.random().toString(36).slice(2,10)})}catch(e){return rej(e)}const t=setTimeout(()=>{try{c.end(true)}catch(e){}rej('timeout')},ms+500);c.once('connect',()=>{clearTimeout(t);res(c)});c.once('error',()=>{clearTimeout(t);try{c.end(true)}catch(e){}rej('err')})})}
-function roomCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ',r=new Uint32Array(4);crypto.getRandomValues(r);return [...r].map(v=>A[v%24]).join('')}
-function renderLive(){const b=$('bLive'),t=$('liveS');if(!b)return;b.disabled=lvS==='connecting';b.textContent=lvS==='on'||lvS==='reconnecting'?'Close live room':lvS==='connecting'?'Opening…':'Open live room';
-  t.textContent=lvS==='on'?`Room ${st.live} is live`:lvS==='reconnecting'?`Room ${st.live}: reconnecting…`:lvS==='fail'?"Couldn't open a live room":''}
-async function liveStart(){if(LV)return;if(!window.mqtt){lvS='fail';renderLive();return}lvS='connecting';renderLive();
-  if(st.sample){st=Object.assign(blank(),{sound:st.sound,voice:st.voice,mins:st.mins,jokes:st.jokes});undo=[];render()}
-  const pref=st.live?+st.live.slice(-1)-1:-1,order=pref>=0?[pref,...[0,1,2].filter(i=>i!==pref)]:[0,1,2];let c=null,idx=0;
-  for(const i of order){try{c=await tryB(BROKERS[i],7000);idx=i;break}catch(e){}}
-  if(!c){lvS='fail';renderLive();ask(`<h2>Couldn't open a live room</h2><p class="big">The board couldn't reach the live room server.</p><p>The school network may be blocking the live room server: pupils can use the game number instead.</p>`,[{l:'OK',v:1,c:'red'}]);return}
-  st.live=(st.live?st.live.slice(0,4):roomCode())+(idx+1);
-  LV={c,p:LP+st.live+'/'};c.options.reconnectPeriod=3000;const sub=()=>c.subscribe(LV.p+'join',{qos:1});sub();
-  c.on('connect',()=>{sub();lvS='on';livePush(true);renderLive()});c.on('offline',()=>{if(LV){lvS='reconnecting';renderLive()}});
-  c.on('message',(t,b)=>{if(!LV||t!==LV.p+'join')return;let m;try{m=JSON.parse(b.toString())}catch(e){return}onJoin(m)});
-  lvS='on';save();livePush(true);renderLive()}
-function liveStop(){const l=LV;LV=null;lvS='off';if(l){try{l.c.publish(l.p+'state',JSON.stringify({v:1,over:true}),{retain:true,qos:1},()=>{try{l.c.end(true)}catch(e){}})}catch(e){}setTimeout(()=>{try{l.c.end(true)}catch(e){}},3000)}st.live=null;save();renderLive()}
-function livePush(now){if(!LV)return;clearTimeout(lvT);const go=()=>{if(!LV)return;try{LV.c.publish(LV.p+'state',JSON.stringify({v:1,game:st.game,ships:GROUPS,crew:st.pirates.map(p=>[p.n,p.row]),called:st.called,locked:st.called.length>0}),{retain:true,qos:1})}catch(e){}};if(now)go();else lvT=setTimeout(go,400)}
+function renderLive(){const b=$('bLive'),t=$('liveS');if(!b)return;const on=LVs.some(l=>l.ok);b.disabled=lvS==='connecting';
+  b.textContent=LVs.length?'Turn laptop link off':lvS==='connecting'?'Linking…':'Turn laptop link on';
+  t.textContent=lvS==='connecting'?'Linking to laptops…':LVs.length?(on?`Laptops linked: pupils type game number ${st.game}`:'Laptop link: reconnecting…'):lvS==='fail'?"Couldn't link to laptops (network may block it)":'Laptop link is off'}
+async function liveStart(quiet){if(LVs.length||lvS==='connecting')return;if(!window.mqtt){lvS='fail';renderLive();return}lvS='connecting';renderLive();
+  const cs=(await Promise.allSettled(BROKERS.map(u=>tryB(u,7000)))).filter(x=>x.status==='fulfilled').map(x=>x.value);
+  if(!cs.length){lvS='fail';renderLive();if(!quiet)ask(`<h2>Couldn't link to laptops</h2><p class="big">The board couldn't reach the link server.</p><p>The school network may be blocking it. Pupils can still type the game number and get the same map as the board, but they won't be able to move pieces.</p>`,[{l:'OK',v:1,c:'red'}]);return}
+  lvGame=st.game;
+  LVs=cs.map(c=>{c.options.reconnectPeriod=3000;const sub=()=>c.subscribe(lvTopic(lvGame)+'join',{qos:1});sub();
+    const l={c,ok:true};c.on('connect',()=>{l.ok=true;sub();livePush(true);renderLive()});c.on('offline',()=>{l.ok=false;renderLive()});
+    c.on('message',(t,b)=>{if(t!==lvTopic(lvGame)+'join')return;let m;try{m=JSON.parse(b.toString())}catch(e){return}onJoin(m)});return l});
+  lvS='on';st.liveOff=false;save();livePush(true);renderLive()}
+function liveStop(){const ls=LVs;LVs=[];lvS='off';ls.forEach(({c})=>{try{c.publish(lvTopic(lvGame)+'state',JSON.stringify({v:1,over:true}),{retain:true,qos:1},()=>{try{c.end(true)}catch(e){}})}catch(e){}setTimeout(()=>{try{c.end(true)}catch(e){}},3000)});st.liveOff=true;save();renderLive()}
+function liveGameChanged(){const old=lvGame;lvGame=st.game;LVs.forEach(({c})=>{try{c.publish(lvTopic(old)+'state',JSON.stringify({v:1,moved:st.game}),{retain:true,qos:1});c.subscribe(lvTopic(lvGame)+'join',{qos:1});c.unsubscribe(lvTopic(old)+'join')}catch(e){}});renderLive()}
+function livePush(now){if(!LVs.length)return;if(lvGame!==st.game)liveGameChanged();clearTimeout(lvT);const go=()=>{const msg=JSON.stringify({v:1,game:st.game,ships:GROUPS,crew:st.sample?[]:st.pirates.map(p=>[p.n,p.row]),called:st.sample?[]:st.called,locked:!st.sample&&st.called.length>0});LVs.forEach(({c})=>{try{c.publish(lvTopic(st.game)+'state',msg,{retain:true,qos:1})}catch(e){}})};if(now)go();else lvT=setTimeout(go,400)}
 function onJoin(m){if(!m||typeof m.name!=='string')return;const n=m.name.trim().replace(/\s+/g,' ').slice(0,30),sh=Number(m.ship);if(!n||!Number.isInteger(sh)||sh<0||sh>7)return;
-  if(st.sample){st=Object.assign(blank(),{sound:st.sound,voice:st.voice,mins:st.mins,jokes:st.jokes,live:st.live});undo=[]}
+  if(st.sample){st=Object.assign(blank(),{sound:st.sound,voice:st.voice,mins:st.mins,jokes:st.jokes,game:st.game});undo=[]}
   let p=st.pirates.find(x=>normName(x.n)===normName(n));const isNew=!p;if(!p){p=mkP(n,sh+1);st.pirates.push(p)}p.row=sh+1;
   if(!st.called.length){const g=typeof m.code==='string'?decode(m.code):null;if(g){p.grid=g;p.src='moved'}else link(p)}else if(!p.grid)link(p);
   if(isNew){logit('choose',`${n} boarded the ${GROUPS[sh]}.`);SFX.coin()}save();render();shipDraw&&shipDraw()}
-async function showJoin(){if(LV&&lvS!=='fail'){SFX.fanfare();await ask(`<h2>Join the voyage</h2><p class="big">Open the Pirate map maker, type this room code and your name, then tap your table's ship:</p><div style="font:400 clamp(90px,16vw,170px)/1 'Pirata One',serif;color:var(--red);text-align:center;letter-spacing:.08em">${esc(st.live)}</div><p>Your map appears straight away, and it's the same one the board has. Copy it onto your paper sheet. You can move pieces until the first square is fired.</p>`,[{l:'Close',v:1,c:'red'}],'anim-pop');return}
-  await showJoinNum()}
-async function showJoinNum(){SFX.fanfare();say(st.style==='rogue'?`Right, crew. Game number ${String(st.game).split('').join(' ')}. Write it down. Or don't. I will.`:`Ahoy! Game number ${String(st.game).split('').join(' ')}!`);await ask(`<h2>Join the voyage</h2><p class="big">Open the Pirate map maker, type this game number and your name exactly as the teacher has it:</p><div style="font:400 clamp(90px,16vw,170px)/1 'Pirata One',serif;color:var(--red);text-align:center;letter-spacing:.06em">${st.game}</div><p>Your map appears on your laptop and on this board at the same time. Copy it onto your paper grid. Moved some pieces? Post your move code in Teams.</p>`,[{l:'Close',v:1,c:'red'}],'anim-pop')}
+async function showJoin(){SFX.fanfare();say(st.style==='rogue'?`Right, crew. Game number ${String(st.game).split('').join(' ')}. Write it down. Or don't. I will.`:`Ahoy! Game number ${String(st.game).split('').join(' ')}!`);const live=LVs.length>0;
+  await ask(`<h2>Join the voyage</h2><p class="big">Open the Pirate map maker, type this game number and your first name${live?", then tap your table's ship":''}:</p><div style="font:400 clamp(90px,16vw,170px)/1 'Pirata One',serif;color:var(--red);text-align:center;letter-spacing:.06em">${st.game}</div><p>${live?"Your map appears straight away and the board gets it too. To move a piece, tap it, then tap where it should go. You can move pieces until the first square is fired.":"The board isn't linked to laptops right now, so pieces can't be moved. You still get the same map as the board."}</p>`,[{l:'Close',v:1,c:'red'}],'anim-pop')}
 async function showMap(p){await ask(`<h2>${nm(p)}'s map</h2><p class="note">Fired squares are crossed out.</p>${miniHTML(p.grid,st.called)}`,[{l:'Close',v:1,c:'red'}],'',null,true)}
 
 /* the game engine */
@@ -883,7 +882,7 @@ function importCodes(txt,fromTeams){const re=/([^\n:]*?)\s*:\s*(PG-?[2-9A-Za-z]{
   ok=[...new Set(ok)];bad=[...new Set(bad)].filter(n=>!ok.includes(n));save();render();if(!fromTeams)$('codes').value=bad.length?txt:'';
   ask(`<h2>${ok.length?`${ok.length} map${ok.length>1?'s':''} on board!`:'No map codes found'}</h2>${ok.length?`<p class="big">${esc(ok.join(', '))}</p>`:(fromTeams?`<p class="big">Nothing from today's Teams messages yet. Ask pupils to post their code (it starts with their name, then PG-) in Teams, then try again.</p>`:'<p class="big">Each code looks like <b>Ava: PG-</b> followed by 25 letters and numbers.</p>')}${bad.length?`<p>These codes didn't check out, so ask them to copy again: <b>${esc(bad.join(', '))}</b></p>`:''}`,[{l:'Aye',v:1,c:'red'}],ok.length?'anim-pop':'');if(ok.length)SFX.coin()}
 $('fCodes').onsubmit=e=>{e.preventDefault();importCodes($('codes').value,false)};
-$('bDealAll').onclick=()=>{st.pirates.forEach(p=>{if(!p.grid)link(p)});save();renderDeck()};$('bJoin').onclick=showJoin;$('bCrews').onclick=showCrews;$('bShips').onclick=boardShips;$('bJoin2').onclick=showJoin;$('bLive').onclick=()=>LV?liveStop():liveStart();
+$('bDealAll').onclick=()=>{st.pirates.forEach(p=>{if(!p.grid)link(p)});save();renderDeck()};$('bJoin').onclick=showJoin;$('bCrews').onclick=showCrews;$('bShips').onclick=boardShips;$('bJoin2').onclick=showJoin;$('bLive').onclick=()=>LVs.length?liveStop():liveStart();
 $('crewT').onchange=e=>{const s=e.target.closest('[data-row]');if(s){byId(+s.dataset.row).row=+s.value;save()}};
 $('crewT').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ed)editMap(byId(+b.dataset.ed));
@@ -894,7 +893,7 @@ $('crewT').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
 $('bSound').onclick=()=>{st.sound=!st.sound;save();renderDeck();SFX.coin()};
 $('bVoice').onclick=()=>{st.voice=!st.voice;save();renderDeck();if(!st.voice){try{speechSynthesis.cancel()}catch(e){}TT&&TT.stop().catch(()=>{})}else say('Arrr! Ready for battle, me hearties!')};$('bJoke').onclick=joke;$('bJ').onclick=()=>{st.jokes=!st.jokes;save();renderDeck()};
 $('bNew').onclick=async()=>{const v=await ask(`<h2>Set sail on a new game?</h2><p class="big">The map, scores, queue and log are cleared.</p>`,[{l:'Cancel',v:null,c:'ghost'},{l:'Same crew, new maps',v:'crew',c:'gold'},{l:'Empty ship',v:'all',c:'red'}]);if(!v)return;
-  const keep={sound:st.sound,voice:st.voice,mins:st.mins,nid:st.nid,live:st.live};const ps=v==='crew'&&!st.sample?st.pirates.map(p=>({...p,grid:null,src:'',score:0,bank:0,shield:0,mirror:0})):[];
+  const keep={sound:st.sound,voice:st.voice,mins:st.mins,nid:st.nid,liveOff:st.liveOff};const ps=v==='crew'&&!st.sample?st.pirates.map(p=>({...p,grid:null,src:'',score:0,bank:0,shield:0,mirror:0})):[];
   st=Object.assign(blank(),keep,{pirates:ps});st.pirates.forEach(link);undo=[];save();render();SFX.fanfare();if(st.pirates.length){await sleep(900);await nextPicker()}};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('ov').hidden&&!/INPUT|TEXTAREA|BUTTON|SELECT/.test(document.activeElement.tagName)){e.preventDefault();fire()}});
 
@@ -908,7 +907,7 @@ async function sample(){
 async function start(d){
   let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(d&&d.pirates)st=Object.assign(blank(),d);else if(s)st=Object.assign(blank(),s);else await sample();
-  tLeft=(st.mins||10)*60;tShow();render();setTimeout(()=>monkeyVisit(true),2500);renderLive();if(st.live)liveStart();
+  tLeft=(st.mins||10)*60;tShow();render();setTimeout(()=>monkeyVisit(true),2500);renderLive();if(!st.liveOff)liveStart(true);
   if(st.sample)$('crew').querySelector('.lead').insertAdjacentHTML('beforeend',' <b>The eight pirates below are an example game. Paste your own class to replace them.</b>');
 }
 window.claude?.hot?.snapshot?.(()=>st);

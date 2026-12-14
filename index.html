@@ -286,12 +286,12 @@ body>header h1{font-size:28px;margin:0}
   <section class="panel" id="join" style="max-width:560px">
     <h2>Join the voyage</h2>
     <form id="fJoin">
-      <label for="gIn" style="font-weight:800">Room code (on the teacher's board)</label>
-      <input id="gIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;margin:6px 0 12px;font-size:28px;letter-spacing:.2em;text-transform:uppercase" placeholder="ABCD1">
+      <label for="gIn" style="font-weight:800">Game number (on the teacher's board)</label>
+      <input id="gIn" inputmode="numeric" maxlength="4" autocomplete="off" style="width:100%;margin:6px 0 12px;font-size:28px;letter-spacing:.2em" placeholder="0000">
       <label for="nIn" style="font-weight:800">Your first name (add an initial if someone shares it)</label>
       <input id="nIn" autocomplete="off" style="width:100%;margin-top:6px" placeholder="First name">
       <p id="jErr" style="color:#ffb4a8;margin:8px 0 0"></p>
-      <div class="row"><button class="red" style="font-size:20px" id="bGo">Find my ship</button></div>
+      <div class="row"><button class="red" style="font-size:20px" id="bGo">Get my map</button></div>
     </form>
     <div id="lvPick" hidden><h3 style="margin:16px 0 0">Tap your table's ship</h3><div class="lvships" id="lvShips"></div></div>
     
@@ -365,7 +365,7 @@ const ic=id=>`<svg viewBox="0 0 48 48"><use href="#i-${id}"/></svg>`;
 const fresh=()=>({mode:'join',room:'',ship:null,game:'',name:'',swaps:[],g:Array(49).fill(null),play:false,crossed:[],cash:0,bank:0,sh:[],mi:[],hit:'',hist:[],pend:null});
 let S=fresh(),sel=null,pick=null;
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(fresh(),o)}catch(e){}
-if(S.mode==='build')S=fresh();
+if(S.mode==='build'||(S.room&&!/^G\d{4}$/.test(S.room)))S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const left=k=>PIECES.filter(x=>x===k).length-S.g.filter(x=>x===k).length;
 const next=()=>KINDS.find(k=>left(k)>0);
@@ -375,7 +375,7 @@ function encodeOwn(){const used=new Set(),pos=PIECES.map(k=>{const i=S.g.findInd
 let toastT;function toast(h){const t=$('toast');t.innerHTML=h;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4200)}
 function render(){
   const inSheet=S.mode!=='join';$('join').hidden=inSheet;$('sheet').hidden=!inSheet;
-  $('gIn').value=S.room||S.game;$('nIn').value=S.name;
+  $('gIn').value=S.game;$('nIn').value=S.name;
   if(!inSheet){renderPick();return}
   if(S.mode==='build'&&(sel==null||left(sel)<=0))sel=next();
   const g=grid(),rd=ready();
@@ -383,7 +383,7 @@ function render(){
   for(let r=0;r<7;r++){h+=`<div class="hd">${r+1}</div>`;for(let c=0;c<7;c++){const i=r*7+c,t=g[i],x=S.crossed.includes(i),lb=COLS[c]+(r+1);h+=`<button class="cell pc${typeof t==='number'?' v'+t:''}${pick===i?' picked':''}${x?' crossed':''}${!x&&lvCalled.includes(i)?' lvc':''}${!x&&lvCalled.at(-1)===i?' lvlast':''}" data-i="${i}" aria-label="${lb}${t!=null?', '+(typeof t==='number'?t:NAMES[t]):''}${x?', crossed off':''}">${t==null?lb:typeof t==='number'?`<b>${t}</b>`:ic(t)}</button>`}}
   $('map').innerHTML=h;
   $('q').textContent=S.mode==='linked'||rd?`${S.name||'Pirate'}'s sheet`:typeof sel==='number'?`Where is ${left(sel)>1||sel===1000?'a':'your'} ${sel}?`:`Where is your ${NAMES[sel]}?`;
-  $('sub').innerHTML=(S.room?lvLine():'')+(S.play?'Playing: tap each square as the teacher calls it to cross it off.':S.mode==='linked'?`Game ${esc(S.game)} · check word <b>${esc(checkWord(+S.game,S.name))}</b>. Copy this onto your paper sheet.${S.room&&LS&&LS.locked?' The game has started, so switch to Play to cross off squares.':(S.room?' To move something, tap a piece, then tap the square to swap them.':'')}`:rd?'All placed. The other 25 squares are 200s.':'Pick from the list on the right, then tap where it goes on your grid. Tap a placed piece to take it off.');
+  $('sub').innerHTML=(S.room?lvLine():'')+(S.play?'Playing: tap each square as the teacher calls it to cross it off.':S.mode==='linked'?`Game ${esc(S.game)} · check word <b>${esc(checkWord(+S.game,S.name))}</b>. Copy this onto your paper sheet.${S.room&&LS&&LS.locked?' The game has started, so switch to Play to cross off squares.':(linked()?' To move something, tap a piece, then tap the square to swap them.':'')}`:rd?'All placed. The other 25 squares are 200s.':'Pick from the list on the right, then tap where it goes on your grid. Tap a placed piece to take it off.');
   $('modes').hidden=!rd;$('mArr').setAttribute('aria-pressed',!S.play);$('mPlay').setAttribute('aria-pressed',S.play);
   const row=k=>{const placed=S.mode==='linked'||left(k)<=0,n=typeof k==='number'?PIECES.filter(x=>x===k).length:1;return `<button type="button" class="li" data-k="${k}" aria-pressed="${S.mode==='build'&&k===sel}"${S.mode!=='build'?' tabindex="-1"':''}><span class="tick">${placed?'✓':''}</span><span class="li-ic">${typeof k==='number'?`<b>${k}</b>`:ic(k)}</span><span class="li-t">${typeof k==='number'?`x ${n}${S.mode==='build'&&left(k)>0&&left(k)<n?` (${left(k)} left)`:''}`:esc(DESC[k])}${HANDS.includes(k)?' <small>hands up</small>':''}</span></button>`};
   $('list1').innerHTML=SPECIAL.map(row).join('');$('list2').innerHTML=[5000,3000,1000].map(row).join('')+`<div class="li"><span class="tick">✓</span><span class="li-ic"><b>200</b></span><span class="li-t">x 25, filled in for you</span></div>`;
@@ -394,46 +394,54 @@ function render(){
   $('fMq').hidden=!S.pend;if(S.pend){$('mqQ').innerHTML=S.pend.q;}$('adj').hidden=!S.play||!!S.pend;
   $('total').textContent=fmt((+S.cash||0)+(+S.bank||0));
   $('bUndo').hidden=!(S.play?S.hist.length:S.mode==='linked'&&S.swaps.length);$('bUndo').textContent=S.play?'Undo last cross':'Undo last move';
-  $('bReset').textContent=S.mode==='linked'?(S.room?'Change room, name or ship':'Change game or name'):'Start again';
+  $('bReset').textContent=S.mode==='linked'?'Change game, name or ship':'Start again';
   // code panel
   const need=S.mode==='build'?rd:S.swaps.length>0;
   $('done').hidden=!rd;
-  if(S.mode==='linked'&&!S.room){$('dh').textContent='All linked!';$('dp').textContent="Your teacher's board has exactly this map. Pieces can only be moved when you join with a room code.";$('code').hidden=true;$('bCopy').hidden=true;return}
+  if(S.mode==='linked'&&!linked()){$('dh').textContent='All linked!';$('dp').textContent="Your teacher's board has exactly this map. Pieces can only be moved while you're linked to the board.";$('code').hidden=true;$('bCopy').hidden=true;return}
   if(S.room){$('dh').textContent='All linked!';$('dp').textContent=LS&&LS.locked?"The game has started, so your map is locked. Good luck!":"Your teacher's board updates live, so there's nothing to send. You can still move pieces until the first square is fired.";$('code').hidden=true;$('bCopy').hidden=true;return}
   if(S.mode==='linked'&&!need){$('dh').textContent='All linked!';$('dp').textContent="No code needed. Your teacher's board already has exactly this map.";}
   else{$('dh').textContent=S.mode==='linked'?'Your move code':'Your map code';$('dp').textContent=S.mode==='linked'?`You made ${S.swaps.length} move${S.swaps.length>1?'s':''}. Show or send this code to your teacher so the board knows.`:"Show or send it to your teacher to add to the board."}
   $('code').hidden=!need;$('bCopy').hidden=!need;
   if(need)$('code').textContent=`${S.name||'Your name'}: ${S.mode==='linked'?swapCode(+S.game,S.swaps):encodeOwn()}`;
 }
-const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'],LP='piratemap-v1/';
-let LV=null,LS=null,lvS='off',lvCalled=[];
-function lvConnect(){if(LV||!S.room)return;if(!window.mqtt){lvS='fail';render();return}lvS='connecting';let c;
-  try{c=mqtt.connect(BROKERS[+S.room.slice(-1)-1],{connectTimeout:8000,reconnectPeriod:3000,clean:true,clientId:'pm'+Math.random().toString(36).slice(2,10)})}catch(e){lvS='fail';render();return}
-  const l=LV={c,p:LP+S.room+'/'};const failT=setTimeout(()=>{if(LV===l&&lvS==='connecting'){lvS='fail';render()}},10000);
-  c.on('connect',()=>{if(LV!==l)return;clearTimeout(failT);lvS='on';c.subscribe(l.p+'state',{qos:1});lvSend();render()});
-  c.on('offline',()=>{if(LV===l){lvS='reconnecting';render()}});
-  c.on('message',(t,b)=>{if(LV!==l||t!==l.p+'state')return;let m;try{m=JSON.parse(b.toString()||'null')}catch(e){return}onState(m)})}
-function lvStop(){const l=LV;LV=null;LS=null;lvCalled=[];lvS='off';if(l)try{l.c.end(true)}catch(e){}}
-function onState(m){if(!m)return;if(m.over){LS={over:true};lvCalled=[];render();return}if(!Number.isInteger(m.game))return;
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'],LP='piratemap-v2/';
+let LV=null,LCs=[],LS=null,lvS='off',lvCalled=[],lvFailT=null;
+const lvP=()=>LP+S.room+'/';
+function lvConnect(){if(LCs.length||!S.room)return;if(!window.mqtt){lvS='fail';goOffline();return}lvS='connecting';const p=lvP();
+  LCs=BROKERS.map(u=>{let c;try{c=mqtt.connect(u,{connectTimeout:8000,reconnectPeriod:3000,clean:true,clientId:'pm'+Math.random().toString(36).slice(2,10)})}catch(e){return null}
+    c.on('connect',()=>{c.subscribe(p+'state',{qos:1});if(LV&&LV.c===c){lvS='on';lvSend();render()}});
+    c.on('offline',()=>{if(LV&&LV.c===c){lvS='reconnecting';render()}});
+    c.on('error',()=>{});
+    c.on('message',(t,b)=>{if(t!==p+'state'||p!==lvP())return;let m;try{m=JSON.parse(b.toString()||'null')}catch(e){return}if(!m)return;
+      if(!LV){LV={c};LCs.filter(x=>x!==c).forEach(x=>{try{x.end(true)}catch(e){}});LCs=[c];clearTimeout(lvFailT);lvS='on'}
+      if(LV.c===c)onState(m)});return c}).filter(Boolean);
+  clearTimeout(lvFailT);lvFailT=setTimeout(()=>{if(!LV){lvS='fail';goOffline()}},9000)}
+function goOffline(){if(S.mode==='join'&&S.room){S.mode='linked';S.ship=null;pick=null;save()}render()}
+function lvStop(){clearTimeout(lvFailT);LCs.forEach(c=>{try{c.end(true)}catch(e){}});LCs=[];LV=null;LS=null;lvCalled=[];lvS='off'}
+function onState(m){if(m.moved&&/^\d{4}$/.test(String(m.moved))){const keep={name:S.name,ship:S.ship,game:String(m.moved),room:'G'+m.moved};lvStop();S=Object.assign(fresh(),keep,{mode:S.ship!=null?'linked':'join'});pick=null;save();toast('New game! Here is your fresh map.');lvConnect();render();return}
+  if(m.over){LS={over:true};lvCalled=[];render();return}if(!Number.isInteger(m.game))return;
   const crew=Array.isArray(m.crew)?m.crew.filter(x=>Array.isArray(x)&&typeof x[0]==='string').map(x=>[x[0].slice(0,30),Number(x[1])]):[];
   LS={game:m.game,crew,locked:!!m.locked,ships:Array.isArray(m.ships)?m.ships.slice(0,8).map(x=>String(x).slice(0,20)):[]};
   lvCalled=Array.isArray(m.called)?m.called.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<49):[];
-  if(S.room&&S.ship!=null&&String(m.game)!==String(S.game)){const keep={room:S.room,name:S.name,ship:S.ship};S=Object.assign(fresh(),keep,{mode:'linked',game:String(m.game)});pick=null;save();toast('New game! Here is your fresh map.');lvSend()}
+  if(S.ship==null&&S.mode==='linked'){S.mode='join';save();toast("Linked to the board! Tap your table's ship.")}
   render()}
 function lvSend(){if(!LV||lvS!=='on'||!S.room||S.ship==null||S.mode!=='linked')return;const g=grid();
-  try{LV.c.publish(LV.p+'join',JSON.stringify({name:S.name,ship:S.ship,code:S.swaps.length?encodeGrid(g):null}),{qos:1})}catch(e){}}
+  try{LV.c.publish(lvP()+'join',JSON.stringify({name:S.name,ship:S.ship,code:S.swaps.length?encodeGrid(g):null}),{qos:1})}catch(e){}}
+const linked=()=>!!(LV&&lvS==='on'&&LS&&!LS.over);
 function encodeGrid(g){const used=new Set(),pos=PIECES.map(k=>{const i=g.findIndex((t,j)=>t===k&&!used.has(j));used.add(i);return i});return 'PG-'+pos.map(x=>ALPH[x]).join('')+ALPH[pos.reduce((s,x,k)=>s+x*(k+1),0)%49]}
 const shipName=i=>(LS&&LS.ships[i])||['Sharks','Krakens','Parrots','Barracudas','Sea Dogs','Stingrays','Swordfish','Seahorses'][i];
 function onBoard(){return LS&&LS.crew&&LS.crew.find(x=>normName(x[0])===normName(S.name))}
-function lvLine(){if(LS&&LS.over)return '<span class="lvpill off">The teacher closed the room</span><br>';if(lvS!=='on')return `<span class="lvpill off">${lvS==='fail'?"Can't reach the room":'Connecting…'}</span><br>`;
+function lvLine(){if(!S.room)return '';if(LS&&LS.over)return '<span class="lvpill off">The teacher turned the laptop link off</span><br>';
+  if(lvS==='fail'&&!LV)return `<span class="lvpill off">Not linked to the board</span> Check game number ${esc(S.game)} with your teacher. Your map still matches the board, but you can't move pieces.<br>`;
+  if(lvS!=='on')return `<span class="lvpill off">Linking to the board…</span><br>`;
   const me=onBoard(),last=lvCalled.length?COLS[lvCalled.at(-1)%7]+(Math.floor(lvCalled.at(-1)/7)+1):'';
   return `<span class="lvpill">${me?'On the board: '+esc(shipName(me[1]-1)):'Joining…'}</span>${last?` Last called: <b>${last}</b> (glowing)`:''}<br>`}
-function renderPick(){const w=$('lvPick');const show=!!S.room&&S.ship==null;w.hidden=!show;$('bGo').textContent=S.room&&S.ship==null&&lvS!=='off'?(lvS==='on'?(LS?'Tap your ship below':'Waiting for the board…'):lvS==='fail'?'Try again':'Connecting…'):'Find my ship';
-  if(!show)return;if(lvS==='fail'){$('jErr').textContent="Couldn't reach the room. Check the code, or ask your teacher for the 4-digit game number and type that instead.";w.hidden=true;return}
-  if(LS&&LS.over){$('jErr').textContent='That room is closed. Check the code on the board.';w.hidden=true;return}
-  if(!LS){$('lvShips').innerHTML='<p>Waiting for the board…</p>';return}
+function renderPick(){const w=$('lvPick');const show=!!S.room&&S.ship==null;w.hidden=!show;$('bGo').textContent=show&&lvS!=='off'?(LS?'Tap your ship below':'Linking to the board…'):'Get my map';
+  if(!show)return;if(LS&&LS.over){$('jErr').textContent='The teacher has turned the laptop link off.';w.hidden=true;return}
+  if(!LS){$('lvShips').innerHTML='<p>Linking to the board…</p>';return}
   $('lvShips').innerHTML=[0,1,2,3,4,5,6,7].map(i=>{const ps=LS.crew.filter(x=>x[1]===i+1).map(x=>esc(x[0]));return `<button type="button" class="lvship" data-ship="${i}">${ic('rob')}<b>${esc(shipName(i))}</b><span>${ps.length?ps.join(', '):'Empty'}</span></button>`}).join('')}
-$('lvShips').onclick=e=>{const b=e.target.closest('[data-ship]');if(!b||!LS)return;S.ship=+b.dataset.ship;S.mode='linked';S.game=String(LS.game);S.swaps=[];pick=null;save();lvSend();render()};
+$('lvShips').onclick=e=>{const b=e.target.closest('[data-ship]');if(!b||!LS)return;S.ship=+b.dataset.ship;S.mode='linked';S.swaps=[];pick=null;save();lvSend();render()};
 function ask(q,a){S.pend={q,a};save();render();setTimeout(()=>$('mqIn').focus(),30)}
 function cross(i){if(S.pend){toast('Answer your sum first!');$('mqIn').focus();return}const t=grid()[i];S.hist.push(JSON.stringify({crossed:S.crossed,cash:S.cash,bank:S.bank,sh:S.sh,mi:S.mi}));S.hist=S.hist.slice(-30);S.crossed=[...S.crossed,i];
   const lb=COLS[i%7]+(Math.floor(i/7)+1);S.cash=+S.cash||0;
@@ -445,13 +453,12 @@ function cross(i){if(S.pend){toast('Answer your sum first!');$('mqIn').focus();r
   else if(t==='mirror'){S.mi=[...S.mi,0];toast(`<b>${lb}</b>: a mirror! It waits in your Mirror box. Put your beard on!`)}
   else if(HANDS.includes(t))toast(`<b>${lb}</b>: ${esc(NAMES[t])}! Put your hand up`);
   save();render();if(S.pend)setTimeout(()=>$('mqIn').focus(),30)}
-$('fJoin').onsubmit=e=>{e.preventDefault();const gm=$('gIn').value.trim().toUpperCase(),nm=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,30);
-  if(/^\d{4}$/.test(gm)&&nm){$('jErr').textContent='';lvStop();S=Object.assign(fresh(),{mode:'linked',game:gm,name:nm});pick=null;save();render();return}
-  if(!/^[A-Z]{4}[1-3]$/.test(gm)||!nm){$('jErr').textContent='Type the room code from the board (4 letters and a number) and your name.';return}
-  $('jErr').textContent='';if(S.room!==gm){lvStop();LS=null}S=Object.assign(fresh(),{room:gm,name:nm});save();lvConnect();render()};
+$('fJoin').onsubmit=e=>{e.preventDefault();const gm=$('gIn').value.trim(),nm=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,30);
+  if(!/^\d{4}$/.test(gm)||!nm){$('jErr').textContent='Type the 4-digit game number from the board and your first name.';return}
+  $('jErr').textContent='';lvStop();S=Object.assign(fresh(),{room:'G'+gm,game:gm,name:nm});pick=null;save();lvConnect();render()};
 $('map').onclick=e=>{const c=e.target.closest('[data-i]');if(!c)return;const i=+c.dataset.i;
   if(S.play){if(!S.crossed.includes(i))cross(i);return}
-  if(S.mode==='linked'){if(!S.room){toast('Your map is fixed. Join with a room code to move pieces.');return}if(S.room&&LS&&LS.locked){toast('The game has started, so maps are locked.');return}if(pick==null)pick=i;else if(pick===i)pick=null;else{S.swaps.push([pick,i]);pick=null;save();lvSend()}render();return}
+  if(S.mode==='linked'){if(!linked()){toast(lvS==='fail'||!S.room?"You're not linked to the board, so pieces can't move. Check the game number with your teacher.":'Still linking to the board. Try again in a moment.');return}if(LS.locked){toast('The game has started, so maps are locked.');return}if(pick==null)pick=i;else if(pick===i)pick=null;else{S.swaps.push([pick,i]);pick=null;save();lvSend()}render();return}
   if(S.mode==='build'){if(S.g[i]!=null)S.g[i]=null;else if(sel!=null)S.g[i]=sel;else return;save();render()}};
 $('sheet').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k&&S.mode==='build'){const r=k.dataset.k;sel=isNaN(r)?r:+r;render();return}
   const s=e.target.closest('[data-shield],[data-mirror]');if(s){const isS='shield' in s.dataset,arr=isS?S.sh:S.mi,i=+(isS?s.dataset.shield:s.dataset.mirror);if(arr[i])return;arr[i]=1;toast(isS?'Shield used! It blocks this attack.':'Mirror used! The attack bounces back. You can take your beard off if it was your last.');save();render()}});
